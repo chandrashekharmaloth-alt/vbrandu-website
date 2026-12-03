@@ -120,7 +120,7 @@ bkf.addEventListener("submit",async e=>{e.preventDefault();const f=bkf.elements,
  f.looking_for.value=needs.join(", ");
  const msg=["Hi VBRANDU, I'd like to book a free strategy call.","","Name: "+v("name"),v("role")?"Designation: "+v("role"):"","Mobile: "+phone,"Business: "+v("biz"),v("about")?"About: "+v("about"):"",needs.length?"Looking for: "+needs.join(", "):""].filter((x,i)=>x||i===1).join("\n");
  $("bkw").href="https://wa.me/919000636056?text="+encodeURIComponent(msg);
- $("bkm").href="mailto:admin@vbrandu.com?subject="+encodeURIComponent("Strategy call request: "+v("biz"))+"&body="+encodeURIComponent(msg);
+ $("bkm").href="mailto:admin@vbrandu.co?subject="+encodeURIComponent("Strategy call request: "+v("biz"))+"&body="+encodeURIComponent(msg);
  const sb=bkf.querySelector("button[type=submit]");sb.disabled=true;sb.textContent="Sending…";
  let saved=false;
  try{const fd=new FormData(bkf);fd.delete("need");const r=await fetch("/",{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:new URLSearchParams(fd).toString()});saved=r.ok}catch(err){saved=false}
