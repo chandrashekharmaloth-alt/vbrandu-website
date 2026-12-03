@@ -29,7 +29,7 @@ const lists={hero:HERO.filter(id=>byId[id]).map(id=>byId[id])};
 const live=CATS.filter(c=>R.some(r=>r.k===c.k));
 $("chips").innerHTML=live.map(c=>`<a href="#c-${c.k}">${esc(c.n)}</a>`).join("");
 $("rows").innerHTML=live.map(c=>{const it=R.filter(r=>r.k===c.k);lists[c.k]=it;
- return `<div class="row" id="c-${c.k}"><div class="rh"><div><small>${it.length} ${it.length>1?"pieces":"piece"}</small><h3 class="wide">${esc(c.n)}</h3><p>${esc(c.d)}</p></div><div class="arrows"><button class="ar" data-d="-1" aria-label="Scroll ${esc(c.n)} back">←</button><button class="ar" data-d="1" aria-label="Scroll ${esc(c.n)} forward">→</button></div></div><div class="strip">${it.map(r=>tile(r,c.k)).join("")}</div>${c.also?`<p class="also">${esc(c.also)}</p>`:""}</div>`}).join("");
+ return `<div class="row" id="c-${c.k}"><div class="rh"><div><h3 class="wide">${esc(c.n)}</h3><p>${esc(c.d)}</p></div><div class="arrows"><button class="ar" data-d="-1" aria-label="Scroll ${esc(c.n)} back">←</button><button class="ar" data-d="1" aria-label="Scroll ${esc(c.n)} forward">→</button></div></div><div class="strip">${it.map(r=>tile(r,c.k)).join("")}</div>${c.also?`<p class="also">${esc(c.also)}</p>`:""}</div>`}).join("");
 $("rows").addEventListener("click",e=>{const a=e.target.closest(".ar");if(!a)return;const s=a.closest(".row").querySelector(".strip");s.scrollBy({left:a.dataset.d*s.clientWidth*.8,behavior:"smooth"})});
 
 /* hide floating button over the reels so it never covers a sound button */
@@ -56,6 +56,31 @@ document.addEventListener("click",e=>{
  const o=e.target.closest(".tile .open");
  if(o){const t=o.parentElement,l=lists[t.dataset.list];openV(l,l.findIndex(r=>r.id===t.dataset.id))}
 });
+
+/* slow auto-scroll of every reel row; pauses while a reel has sound, while touched/hovered, or when a viewer is open */
+const rails=[...document.querySelectorAll(".strip"),$("wall")];
+const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+for(const el of rails){el._x=el.scrollLeft;el._hold=0;el._on=false;
+ new IntersectionObserver(es=>{for(const e of es)el._on=e.isIntersecting}).observe(el);
+ const hold=ms=>{el._hold=Date.now()+ms};
+ el.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse")el._hover=true});
+ el.addEventListener("pointerleave",()=>{el._hover=false;el._x=el.scrollLeft});
+ el.addEventListener("touchstart",()=>hold(1e9),{passive:true});
+ el.addEventListener("touchend",()=>{hold(4000);el._x=el.scrollLeft},{passive:true});
+ el.addEventListener("wheel",()=>{hold(4000);setTimeout(()=>el._x=el.scrollLeft,60)},{passive:true});
+ el.addEventListener("click",()=>{hold(6000);el._x=el.scrollLeft});
+}
+let last=performance.now();
+function glide(t){const dt=Math.min(64,t-last);last=t;
+ if(!reduce&&!viewerOpen&&$("bk").hidden)for(const el of rails){
+  const max=el.scrollWidth-el.clientWidth;
+  if(max<4||!el._on||el._hover||Date.now()<el._hold||(audible&&el.contains(audible)))continue;
+  if(Math.abs(el.scrollLeft-el._x)>2)el._x=el.scrollLeft;
+  el._x+=dt*.028;
+  if(el._x>=max){el._x=0;el.scrollTo({left:0,behavior:"smooth"});el._hold=Date.now()+1500;continue}
+  el.scrollLeft=el._x}
+ requestAnimationFrame(glide)}
+requestAnimationFrame(glide);
 
 /* viewer */
 const vw=$("vw"),vv=$("vv"),vi=$("vi");let list=[],at=0,lastFocus=null;
@@ -91,7 +116,7 @@ bkf.addEventListener("submit",async e=>{e.preventDefault();const f=bkf.elements,
  if(!v("biz")){$("bke").textContent="Please enter your business name.";f.biz.focus();return}
  const needs=[...bkf.querySelectorAll('input[name=need]:checked')].map(i=>i.value);
  f.looking_for.value=needs.join(", ");
- const msg=["Hi VBRANDU, I'd like to book a free strategy call.","","Name: "+v("name"),v("role")?"Designation: "+v("role"):"","Mobile: "+phone,"Business: "+v("biz"),v("about")?"About: "+v("about"):"",needs.length?"Looking for: "+needs.join(", "):"",v("more")?"Notes: "+v("more"):""].filter((x,i)=>x||i===1).join("\n");
+ const msg=["Hi VBRANDU, I'd like to book a free strategy call.","","Name: "+v("name"),v("role")?"Designation: "+v("role"):"","Mobile: "+phone,"Business: "+v("biz"),v("about")?"About: "+v("about"):"",needs.length?"Looking for: "+needs.join(", "):""].filter((x,i)=>x||i===1).join("\n");
  $("bkw").href="https://wa.me/919000636056?text="+encodeURIComponent(msg);
  $("bkm").href="mailto:admin@vbrandu.com?subject="+encodeURIComponent("Strategy call request: "+v("biz"))+"&body="+encodeURIComponent(msg);
  const sb=bkf.querySelector("button[type=submit]");sb.disabled=true;sb.textContent="Sending…";
