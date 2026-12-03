@@ -5,6 +5,8 @@ const M=window.MEDIA||"https://neon-biscochitos-6bd32c.netlify.app/";
 const CLIENTS=["SKYHY Live","Jammin Junction","Pa Pa Ya","Kaya World Cuisine","Vanam South Kitchen","Andhra Paris","Lune Café","Raccha Klub & Kitchen","Vault Brewery","NSalon Luxe","Maéra Academy","HealthOnUs","Klyra Hotels","Midori Inn","Elevate 3D Printing","Bob's Bar District","SKYHY Super Club","Kinnu's Kitchen","Lisha Farm House","Mahaa Events"];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const key=id=>id.replace(/[^A-Za-z0-9]/g,"x");
+/* items with h:1 are hosted with the site itself (root folder) instead of the media site */
+const V=r=>r.h?`/${key(r.id)}.mp4`:`${M}v/${key(r.id)}.mp4`,P=r=>r.h?`/${key(r.id)}.jpg`:`${M}p/${key(r.id)}.jpg`;
 const $=id=>document.getElementById(id);
 const byId=Object.fromEntries(R.map(r=>[r.id,r]));
 $("yr").textContent=new Date().getFullYear();
@@ -22,7 +24,7 @@ $("t2").innerHTML=row(CLIENTS.slice(half)).repeat(2);
 /* tiles */
 const SND=`<svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="m22 9-6 6M16 9l6 6"/></svg><svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg>`;
 const tile=(r,list)=>{const k=key(r.id);
- const media=r.img?`<img src="${M}p/${k}.jpg" alt="" loading="lazy">`:`<video muted loop playsinline preload="none" poster="${M}p/${k}.jpg" data-src="${M}v/${k}.mp4"></video>`;
+ const media=r.img?`<img src="${P(r)}" alt="" loading="lazy">`:`<video muted loop playsinline preload="none" poster="${P(r)}" data-src="${V(r)}"></video>`;
  return `<article class="tile" data-id="${r.id}" data-list="${list}">${media}<span class="shade"></span>${r.img?'<span class="tag">Post</span>':''}<button class="open" aria-label="Watch ${esc(r.c)}: ${esc(r.t)} full screen"></button><span class="meta"><span class="cl">${esc(r.c)}</span><span class="tt">${esc(r.t)}</span></span>${r.img?'':`<button class="snd" aria-pressed="false" aria-label="Sound for ${esc(r.c)}">${SND}</button>`}</article>`};
 $("wall").innerHTML=HERO.filter(id=>byId[id]).map(id=>tile(byId[id],"hero")).join("");
 const lists={hero:HERO.filter(id=>byId[id]).map(id=>byId[id])};
@@ -85,8 +87,8 @@ requestAnimationFrame(glide);
 /* viewer */
 const vw=$("vw"),vv=$("vv"),vi=$("vi");let list=[],at=0,lastFocus=null;
 function load(){const r=list[at],k=key(r.id);
- if(r.img){vv.pause();vv.removeAttribute("src");vv.hidden=true;vi.hidden=false;vi.src=`${M}p/${k}.jpg`}
- else{vi.hidden=true;vv.hidden=false;vv.src=`${M}v/${k}.mp4`;vv.poster=`${M}p/${k}.jpg`;vv.muted=false;vv.play().catch(()=>{})}
+ if(r.img){vv.pause();vv.removeAttribute("src");vv.hidden=true;vi.hidden=false;vi.src=P(r)}
+ else{vi.hidden=true;vv.hidden=false;vv.src=V(r);vv.poster=P(r);vv.muted=false;vv.play().catch(()=>{})}
  $("vcl").textContent=r.c;$("vti").textContent=r.t;$("vno").textContent=r.d||"";
  $("vig").hidden=r.ig===0;$("vig").href=`https://www.instagram.com/${r.img?"p":"reel"}/${r.id}/`;
  $("vc").textContent=`${at+1} / ${list.length}`}
