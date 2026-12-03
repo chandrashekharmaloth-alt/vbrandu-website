@@ -44,4 +44,4 @@ window.R=[
 {"id": "Dc6FT7mhUtD", "k": "corp", "c": "HealthOnUs Home Care", "t": "Vizag, care is closer to home", "d": "Launch campaign for a new city."},
 {"id": "Db2678sPYOz", "k": "corp", "c": "Elevate 3D Printing Infra", "t": "It all begins here", "d": "Launch film for 3D-printed construction in Telangana and Andhra Pradesh."}
 ];
-window.HERO=["DVi0bhzk3lr", "DcTOYpITlhK", "DfpFSt6hvGb", "DcyKRUkOkgc"];
+window.HERO=["DVi0bhzk3lr", "DcTOYpITlhK", "DfpFSt6hvGb", "vaultSuman"];
